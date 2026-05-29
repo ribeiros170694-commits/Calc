@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Degradê Premium</title>
+    <style>
+        /* Reset de Estilos Básicos */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Efeitos de luz de fundo difusa (Glow effect) */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #06b6d4, #7c3aed);
+            filter: blur(100px);
+            opacity: 0.15;
+            z-index: 0;
+        }
+        body::before { top: 10%; left: 15%; }
+        body::after { bottom: 10%; right: 15%; background: linear-gradient(45deg, #ec4899, #f43f5e); }
+
+        /* Estrutura da Calculadora (Efeito Vidro / Glassmorphism) */
+        .calculator {
+            width: 100%;
+            max-width: 360px;
+            padding: 28px;
+            border-radius: 32px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4),
+                        inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            z-index: 1;
+        }
+
+        /* Ecrã de Exibição */
+        .display {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 24px;
+            padding: 24px;
+            text-align: right;
+            margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            word-wrap: break-word;
+            word-break: break-all;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        #previous-operation {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.95rem;
+            min-height: 1.2rem;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        #current-operation {
+            color: #ffffff;
+            font-size: 2.4rem;
+            font-weight: 500;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            transition: font-size 0.15s ease;
+        }
+
+        /* Grelha de Botões */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        /* Botões Gerais */
+        .btn {
+            border: none;
+            outline: none;
+            padding: 20px 0;
+            border-radius: 20px;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Efeito de Toque / Passar o Rato */
+        .btn:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06));
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Operadores (Neon Violeta / Indigo) */
+        .btn.operator {
+            background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        .btn.operator:hover {
+            background: linear-gradient(135deg, #b566ff 0%, #7377ff 100%);
+            box-shadow: 0 6px 22px rgba(115, 119, 255, 0.4);
+        }
+
+        /* Botões de Limpeza (Rosa / Coral) */
+        .btn.clear {
+            background: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);
+            box-shadow: 0 4px 15px rgba(244, 63, 94, 0.3);
+        }
+        .btn.clear:hover {
+            background: linear-gradient(135deg, #ff5773 0%, #ff5ca9 100%);
+            box-shadow: 0 6px 22px rgba(244, 63, 94, 0.4);
+        }
+
+        /* Botão de Igual (Ciano / Esmeralda Dinâmico) */
+        .btn.equal {
+            grid-row: span 2;
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+        }
+        .btn.equal:hover {
+            background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+            box-shadow: 0 6px 25px rgba(34, 197, 94, 0.4);
+        }
+
+        .btn.zero {
+            grid-column: span 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display">
+            <div id="previous-operation"></div>
+            <div id="current-operation">0</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn clear" onclick="clearDisplay()">C</button>
+            <button class="btn operator" onclick="appendOperator('/')">/</button>
+            <button class="btn operator" onclick="appendOperator('*')">×</button>
+            <button class="btn operator" onclick="deleteLast()">⌫</button>
+
+            <button class="btn" onclick="appendNumber('7')">7</button>
+            <button class="btn" onclick="appendNumber('8')">8</button>
+            <button class="btn" onclick="appendNumber('9')">9</button>
+            <button class="btn operator" onclick="appendOperator('-')">-</button>
+
+            <button class="btn" onclick="appendNumber('4')">4</button>
+            <button class="btn" onclick="appendNumber('5')">5</button>
+            <button class="btn" onclick="appendNumber('6')">6</button>
+            <button class="btn operator" onclick="appendOperator('+')">+</button>
+
+            <button class="btn" onclick="appendNumber('1')">1</button>
+            <button class="btn" onclick="appendNumber('2')">2</button>
+            <button class="btn" onclick="appendNumber('3')">3</button>
+            
+            <button class="btn equal" onclick="calculate()">=</button>
+
+            <button class="btn zero" onclick="appendNumber('0')">0</button>
+            <button class="btn" onclick="appendNumber('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        const currentOperationDisplay = document.getElementById('current-operation');
+        const previousOperationDisplay = document.getElementById('previous-operation');
+
+        let currentOperand = '0';
+        let previousOperand = '';
+        let operation = undefined;
+        let shouldResetDisplay = false;
+
+        function updateDisplay() {
+            currentOperationDisplay.innerText = currentOperand;
+            if (operation != null) {
+                let opSymbol = operation;
+                if (operation === '*') opSymbol = '×';
+                if (operation === '/') opSymbol = '÷';
+                previousOperationDisplay.innerText = `${previousOperand} ${opSymbol}`;
+            } else {
+                previousOperationDisplay.innerText = '';
+            }
+            
+            // Reduz automaticamente o tamanho da letra se o número for extenso
+            if (currentOperand.length > 8) {
+                currentOperationDisplay.style.fontSize = '1.6rem';
+            } else {
+                currentOperationDisplay.style.fontSize = '2.4rem';
+            }
+        }
+
+        function appendNumber(number) {
+            if (shouldResetDisplay) {
+                currentOperand = '';
+                shouldResetDisplay = false;
+            }
+            if (number === '.' && currentOperand.includes('.')) return;
+            if (currentOperand === '0' && number !== '.') {
+                currentOperand = number.toString();
+            } else {
+                currentOperand = currentOperand.toString() + number.toString();
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (currentOperand === '' && previousOperand === '') return;
+            if (currentOperand === '' && operation !== undefined) {
+                operation = op;
+                updateDisplay();
+                return;
+            }
+            if (previousOperand !== '') {
+                calculate();
+            }
+            operation = op;
+            previousOperand = currentOperand;
+            currentOperand = '';
+            shouldResetDisplay = false;
+            updateDisplay();
+        }
+
+        function calculate() {
+            let computation;
+            const prev = parseFloat(previousOperand);
+            const current = parseFloat(currentOperand);
+            
+            if (isNaN(prev) || isNaN(current)) return;
+
+            switch (operation) {
+                case '+': computation = prev + current; break;
+                case '-': computation = prev - current; break;
+                case '*': computation = prev * current; break;
+                case '/':
+                    if (current === 0) {
+                        currentOperand = "Erro";
+                        operation = undefined;
+                        previousOperand = '';
+                        shouldResetDisplay = true;
+                        updateDisplay();
+                        return;
+                    }
+                    computation = prev / current;
+                    break;
+                default: return;
+            }
+
+            // Tratamento de dizimas e limite de casas decimais para evitar erros binários (ex: 0.1 + 0.2)
+            currentOperand = parseFloat(computation.toFixed(8)).toString();
+            operation = undefined;
+            previousOperand = '';
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentOperand = '0';
+            previousOperand = '';
+            operation = undefined;
+            shouldResetDisplay = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (shouldResetDisplay) return;
+            if (currentOperand.length === 1 || currentOperand === '0') {
+                currentOperand = '0';
+            } else {
+                currentOperand = currentOperand.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        // Integração total com o teclado físico do PC
+        window.addEventListener('keydown', e => {
+            if (e.key >= 0 && e.key <= 9) appendNumber(e.key);
+            if (e.key === '.') appendNumber('.');
+            if (e.key === '=' || e.key === 'Enter') { e.preventDefault(); calculate(); }
+            if (e.key === 'Backspace') deleteLast();
+            if (e.key === 'Escape') clearDisplay();
+            if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') appendOperator(e.key);
+        });
+    </script>
+</body>
+</html>
